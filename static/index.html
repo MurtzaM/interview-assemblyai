@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Streaming STT | AssemblyAI</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body data-page="stt">
+    <main class="container">
+      <header>
+        <p class="eyebrow">AssemblyAI reference app</p>
+        <h1>Streaming speech-to-text</h1>
+        <nav aria-label="Main navigation">
+          <a class="active" href="/">Streaming STT</a>
+          <a href="/tts">Text-to-Speech</a>
+        </nav>
+      </header>
+
+      <section class="card">
+        <p>Allow microphone access, then speak to see live transcription.</p>
+        <div class="controls">
+          <button id="start-button" type="button">Start listening</button>
+          <button id="stop-button" type="button" class="secondary" disabled>Stop</button>
+          <span id="status" role="status">Ready</span>
+        </div>
+        <p id="error" class="error" role="alert" hidden></p>
+        <h2>Transcript</h2>
+        <pre id="transcript" class="transcript" aria-live="polite">Your transcript will appear here.</pre>
+      </section>
+    </main>
+  </body>
+</html>

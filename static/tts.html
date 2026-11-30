@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Text-to-Speech | AssemblyAI</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body data-page="tts">
+    <main class="container">
+      <header>
+        <p class="eyebrow">AssemblyAI reference app</p>
+        <h1>Text-to-speech</h1>
+        <nav aria-label="Main navigation">
+          <a href="/">Streaming STT</a>
+          <a class="active" href="/tts">Text-to-Speech</a>
+        </nav>
+      </header>
+
+      <section class="card">
+        <form id="tts-form">
+          <label for="text">Text to speak</label>
+          <textarea id="text" name="text" rows="5" maxlength="5000" required
+            placeholder="Type something for AssemblyAI to say..."></textarea>
+          <div class="controls">
+            <button id="generate-button" type="submit">Generate speech</button>
+            <span id="status" role="status">Ready</span>
+          </div>
+        </form>
+        <p id="error" class="error" role="alert" hidden></p>
+        <audio id="audio" controls hidden></audio>
+      </section>
+    </main>
+  </body>
+</html>
