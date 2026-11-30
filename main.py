@@ -31,6 +31,7 @@ class SpeechRequest(BaseModel):
 
 
 def get_api_key() -> str:
+    # Keep credentials backend-only; the browser talks to this app, not AssemblyAI.
     api_key = os.getenv("ASSEMBLYAI_API_KEY")
     if not api_key:
         raise HTTPException(
@@ -58,6 +59,8 @@ async def generate_speech(request: SpeechRequest) -> Response:
 
     tts = aai.TextToSpeech(api_key=get_api_key())
     try:
+        # synthesize() is synchronous, so run it off the event loop; WAV output
+        # can be played directly by the browser's <audio> element.
         result = await run_in_threadpool(
             tts.synthesize,
             text,
@@ -95,6 +98,7 @@ async def transcribe(websocket: WebSocket) -> None:
         return
 
     async def send_turn(_client: AsyncRealTimeTranscriber, event: TurnEvent) -> None:
+        # Relay both partial and completed turns so the browser can update live.
         await websocket.send_json(
             {
                 "type": "turn",
@@ -126,12 +130,15 @@ async def transcribe(websocket: WebSocket) -> None:
         await websocket.send_json({"type": "error", "message": message})
 
     async def audio_chunks():
+        # The browser sends mono 16 kHz signed 16-bit PCM as binary WebSocket frames.
         while True:
             try:
                 yield await websocket.receive_bytes()
             except WebSocketDisconnect:
                 return
 
+    # Allow time for the upstream WebSocket handshake; the SDK reports failures
+    # through its Error event, including failures where connect() returns.
     options = RealTimeTranscriberOptions(api_key=api_key, connect_timeout=10.0)
     async with AsyncRealTimeTranscriber(options) as transcriber:
         transcriber.on(RealTimeEvents.Turn, send_turn)

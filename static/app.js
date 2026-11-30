@@ -57,6 +57,8 @@ if (document.body.dataset.page === "stt") {
     status.textContent = "Requesting microphone access…";
 
     try {
+      // Capture starts only after the user clicks; audio is sent to our backend,
+      // which connects to AssemblyAI without exposing the API key to this page.
       mediaStream = await navigator.mediaDevices.getUserMedia({
         audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true },
       });
@@ -79,6 +81,7 @@ if (document.body.dataset.page === "stt") {
             if (socket.readyState !== WebSocket.OPEN) return;
 
             const input = event.inputBuffer.getChannelData(0);
+            // AssemblyAI's session is configured for 16 kHz signed 16-bit PCM.
             const step = audioContext.sampleRate / 16000;
             const output = [];
             for (let position = resampleOffset; position < input.length; position += step) {
@@ -111,6 +114,7 @@ if (document.body.dataset.page === "stt") {
         if (message.type === "ready") {
           status.textContent = "Listening";
         } else if (message.type === "turn") {
+          // Keep the latest partial turn separate until AssemblyAI marks it final.
           if (message.end_of_turn) {
             finalTranscript += `${message.text}\n`;
             partialTranscript = "";
@@ -180,6 +184,7 @@ if (document.body.dataset.page === "stt") {
       }
 
       const blob = await response.blob();
+      // The backend returns WAV bytes from AssemblyAI; create a local URL for browser playback.
       if (audioUrl) URL.revokeObjectURL(audioUrl);
       audioUrl = URL.createObjectURL(blob);
       audio.src = audioUrl;
