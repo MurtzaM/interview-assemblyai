@@ -6,6 +6,14 @@ The application includes live microphone transcription and text-to-speech genera
 
 The AssemblyAI API key is securely stored on the backend as an environment variable and is never exposed to the browser.
 
+## Tech stack
+
+- **Backend:** Python with FastAPI, served locally by Uvicorn.
+- **AssemblyAI integration:** The official AssemblyAI Python SDK handles real-time STT over a WebSocket and TTS synthesis through the backend.
+- **Frontend:** Plain HTML, CSS, and JavaScript; no frontend framework or build step.
+- **Audio flow:** The browser captures microphone audio and streams 16 kHz PCM to the backend for transcription. For TTS, the browser sends text to the backend and plays the returned WAV audio.
+- **Credentials:** `ASSEMBLYAI_API_KEY` is read by the backend from the environment and is not included in frontend requests to AssemblyAI.
+
 ## Requirements
 
 - Python 3.10 or newer
